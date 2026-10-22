@@ -3,11 +3,12 @@ import cv2
 import numpy as np
 
 # capture video/ video path
-cap = cv2.VideoCapture('cars.mp4')
+cap = cv2.VideoCapture('cars_test2.mp4')
 
 
 #use trained cars XML classifiers
-car_cascade = cv2.CascadeClassifier(cv2.data.haarcascades +'haarcascade_cars.xml')
+#car_cascade = cv2.CascadeClassifier(cv2.data.haarcascades +'haarcascade_cars.xml')
+car_cascade = cv2.CascadeClassifier('haarcascade_cars.xml')
 
 
 #read until video is completed
