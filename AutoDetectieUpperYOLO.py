@@ -4,7 +4,7 @@ from ultralytics import YOLO
 
 # Gebruik: python autos_yolo_bovenaanzicht.py [model.pt] [video.mp4]
 model = YOLO(sys.argv[1] if len(sys.argv) > 1 else 'yolov8n.pt')
-cap = cv2.VideoCapture(sys.argv[2] if len(sys.argv) > 2 else 'cars.mp4')
+cap = cv2.VideoCapture(sys.argv[2] if len(sys.argv) > 2 else 'cars_test2.mp4')
 
 # werkt voor COCO-modellen en VisDrone-modellen (zelfde klassenamen)
 VOERTUIGEN = {'car', 'van', 'truck', 'bus'}

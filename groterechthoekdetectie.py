@@ -1,7 +1,8 @@
 import cv2
 import numpy as np
 
-cap = cv2.VideoCapture('cars_test2.mp4') # aanpassen naar camera input
+cap = cv2.VideoCapture('cars_test4.mp4') # aanpassen naar camera input
+
 
 # Background Subtractor
 bgs = cv2.createBackgroundSubtractorMOG2(history=500, varThreshold=40, detectShadows=True)
@@ -18,6 +19,7 @@ while True:
     # if frame is None:
     #     print("Afbeelding niet gevonden")
     #     exit()
+
 
     fg = bgs.apply(frame)
     fg = cv2.threshold(fg, 200, 255, cv2.THRESH_BINARY)[1]   # schaduwen weg
@@ -41,4 +43,5 @@ while True:
         break
 
 cap.release()
+
 cv2.destroyAllWindows()

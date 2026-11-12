@@ -3,8 +3,17 @@ import cv2
 import numpy as np
 
 # capture video/ video path
-cap = cv2.VideoCapture('cars_test2.mp4')
+cap = cv2.VideoCapture('cars_test4.mp4')
 
+# test frames verlagen van video 
+fps_in = cap.get(cv2.CAP_PROP_FPS)
+fps_uit = 10
+stap = max(1, round(fps_in / fps_uit))
+
+b, h = int(cap.get(3)), int(cap.get(4))
+uit = cv2.VideoWriter('output.mp4', cv2.VideoWriter_fourcc(*'mp4v'), fps_uit, (b, h))
+
+i = 0
 
 #use trained cars XML classifiers
 #car_cascade = cv2.CascadeClassifier(cv2.data.haarcascades +'haarcascade_cars.xml')
@@ -15,6 +24,14 @@ car_cascade = cv2.CascadeClassifier('haarcascade_cars.xml')
 while True:
     #capture frame by frame
     ret, frame = cap.read()
+
+    #fps verlagen
+    if not ret:
+        break
+    if i % stap == 0:
+        uit.write(frame)
+    i += 1
+
     #convert video into gray scale of each frames
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
@@ -35,5 +52,9 @@ while True:
 
 #release the video-capture object
 cap.release()
+
+#fps verlagen
+uit_release()
+
 #close all the frames
 cv2.destroyAllWindows()
