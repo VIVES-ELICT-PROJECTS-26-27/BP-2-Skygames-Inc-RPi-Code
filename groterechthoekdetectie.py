@@ -1,7 +1,8 @@
 import cv2
 import numpy as np
 
-cap = cv2.VideoCapture('cars_test4.mp4') # aanpassen naar camera input
+cap = cv2.VideoCapture('images&videos/cars_test2.mp4') # aanpassen naar camera input
+#cap = cv2.VideoCapture(0)
 
 
 # Background Subtractor

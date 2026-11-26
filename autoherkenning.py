@@ -3,7 +3,8 @@ import cv2
 import numpy as np
 
 # capture video/ video path
-cap = cv2.VideoCapture('cars_test4.mp4')
+cap = cv2.VideoCapture('images&videos/cars_test2.mp4') # mp4 input
+#cap = cv2.VideoCapture(0) # camera input    
 
 # test frames verlagen van video 
 fps_in = cap.get(cv2.CAP_PROP_FPS)
@@ -11,7 +12,7 @@ fps_uit = 10
 stap = max(1, round(fps_in / fps_uit))
 
 b, h = int(cap.get(3)), int(cap.get(4))
-uit = cv2.VideoWriter('output.mp4', cv2.VideoWriter_fourcc(*'mp4v'), fps_uit, (b, h))
+uit = cv2.VideoWriter('images&videos/output.mp4', cv2.VideoWriter_fourcc(*'mp4v'), fps_uit, (b, h))
 
 i = 0
 
