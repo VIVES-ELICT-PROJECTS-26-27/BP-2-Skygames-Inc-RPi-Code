@@ -1,3 +1,5 @@
+import os
+DEVICE = os.getenv("DETECT_DEVICE", "cpu")
 import sys
 import cv2
 from ultralytics import YOLO

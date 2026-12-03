@@ -1,3 +1,5 @@
+import os
+DEVICE = os.getenv("DETECT_DEVICE", "cpu")
 import supervision as sv
 from rfdetr import RFDETRBase
 from rfdetr.assets.coco_classes import COCO_CLASSES

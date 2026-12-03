@@ -1,3 +1,5 @@
+import os
+DEVICE = os.getenv("DETECT_DEVICE", "cpu")
 import cv2
 import numpy as np
 

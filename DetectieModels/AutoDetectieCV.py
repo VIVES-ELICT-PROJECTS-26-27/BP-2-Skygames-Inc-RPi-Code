@@ -1,3 +1,5 @@
+import os
+DEVICE = os.getenv("DETECT_DEVICE", "cpu")
 #import libraries of python opencv
 import cv2
 import numpy as np

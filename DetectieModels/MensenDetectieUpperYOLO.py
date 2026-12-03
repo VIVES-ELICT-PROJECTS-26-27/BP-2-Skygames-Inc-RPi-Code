@@ -1,5 +1,6 @@
 # Voorbeeldcode voor het detecteren van mensen in een (lucht)beeld. Gebruik YOLO26 en OpenCV...
-
+import os
+DEVICE = os.getenv("DETECT_DEVICE", "cpu")
 import cv2
 from ultralytics import YOLO
 
