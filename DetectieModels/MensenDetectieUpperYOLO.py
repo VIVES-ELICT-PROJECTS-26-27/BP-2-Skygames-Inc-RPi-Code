@@ -1,94 +1,36 @@
-# Voorbeeldcode voor het detecteren van mensen in een (lucht)beeld. Gebruik YOLO26 en OpenCV...
-import os
-DEVICE = os.getenv("DETECT_DEVICE", "cpu")
+# Mensen detecteren in (lucht)beelden met YOLO26 en OpenCV. Werkt op afbeelding, video en drone.
 import cv2
 from ultralytics import YOLO
+from _bron import HERE, DEVICE, HALF, open_bron
 
-# Packages installeren: pip install ultralytics opencv-python
-
-# --------------------------------------------------
-# Configuratie
-# --------------------------------------------------
-IMAGE_PATH = "images&videos/drone_image_1.jpg"
 OUTPUT_PATH = "images&videos/detection_result.jpg"
-MODEL_PATH = "yolo26m.pt"
 CONFIDENCE = 0.25
 IMAGE_SIZE = 1280
 
-# --------------------------------------------------
-# YOLO-model laden.
-# --------------------------------------------------
-print("Loading YOLO26 model...")
-model = YOLO(MODEL_PATH)
+model = YOLO(str(HERE / "yolo26m.pt"))
+cap, is_img = open_bron("images&videos/drone_image_1.jpg")
 
-# --------------------------------------------------
-# Afbeelding inlezen.
-# --------------------------------------------------
-image = cv2.imread(IMAGE_PATH)
-if image is None:
-    raise FileNotFoundError(
-        f"Cannot load image: {IMAGE_PATH}"
-    )
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break
 
-print(f"Image size: {image.shape[1]} x {image.shape[0]}")
+    res = model.predict(frame, classes=[0], conf=CONFIDENCE, imgsz=IMAGE_SIZE,  # klasse 0 = person
+                        device=DEVICE, half=HALF, verbose=False)[0]
+    for b in res.boxes:
+        x1, y1, x2, y2 = map(int, b.xyxy[0])
+        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        cv2.putText(frame, f"Person {float(b.conf[0]):.2f}", (x1, max(y1 - 10, 20)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
+    cv2.putText(frame, f"Personen: {len(res.boxes)}", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
 
-# --------------------------------------------------
-# Personen detecteren.
-# --------------------------------------------------
-print("Detecting persons...")
-results = model.predict(
-    source=image,
-    classes=[0],          # Class 0 = person
-    conf=CONFIDENCE,
-    imgsz=IMAGE_SIZE,
-    verbose=False
-)
-print("detected persons")
-# --------------------------------------------------
-# Bounding boxes tekenen.
-# --------------------------------------------------
-person_count = 0
-for result in results:
-    boxes = result.boxes
-    for box in boxes:
-        # Bounding box coördinaten
-        x1, y1, x2, y2 = map(
-            int, box.xyxy[0].tolist()
-        )
+    cv2.imshow("YOLO26 - Person Detection", frame)
+    if is_img:
+        cv2.imwrite(OUTPUT_PATH, frame)
+        print(f"{len(res.boxes)} personen, opgeslagen in {OUTPUT_PATH}")
+        cv2.waitKey(0)
+    elif cv2.waitKey(1) & 0xFF == ord('q'):
+        break
 
-        # Confidence score
-        confidence = float(box.conf[0])
-
-        person_count += 1
-
-        # Bounding box tekenen
-        cv2.rectangle(
-            image,
-            (x1, y1),
-            (x2, y2),
-            (0, 255, 0),
-            2
-        )
-
-        # Label tekenen
-        label = f"Person {confidence:.2f}"
-
-        cv2.putText(
-            image,
-            label,
-            (x1, max(y1 - 10, 20)),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.5,
-            (0, 255, 0),
-            2
-        )
-
-# --------------------------------------------------
-# Resultaat tonen en opslaan.
-# --------------------------------------------------
-print(f"Detected persons: {person_count}")
-cv2.imwrite(OUTPUT_PATH, image)
-cv2.imshow("YOLO26 - Person Detection", image)
-cv2.waitKey(0)
+cap.release()
 cv2.destroyAllWindows()
-print(f"Result saved to: {OUTPUT_PATH}")

@@ -1,21 +1,17 @@
-import os
-DEVICE = os.getenv("DETECT_DEVICE", "cpu")
-import sys
 import cv2
 from huggingface_hub import hf_hub_download
 from ultralytics import YOLO
+from _bron import DEVICE, HALF, open_bron
 
-#Gebruik: python autos_yolo_visdrone.py [video.mp4]
-#Het model (YOLOv8n getraind op drone/bovenaanzicht) wordt de eerste keer automatisch gedownload.
-video = sys.argv[1] if len(sys.argv) > 1 else 'cars_test4.mp4'
+# YOLOv8n getraind op drone/bovenaanzicht (VisDrone), wordt de eerste keer gedownload
 model = YOLO(hf_hub_download('mshamrai/yolov8n-visdrone', 'best.pt'))
+cap, is_img = open_bron('images&videos/cars_test4.mp4')
 
 VOERTUIGEN = {'car', 'van', 'truck', 'bus'}
 ids = [i for i, naam in model.names.items() if naam in VOERTUIGEN]
 
-STAP = 3  # verwerk elk 3e frame (lichter voor de Raspberry Pi)
+STAP = 1 if HALF else 3  # op de GPU elk frame, op CPU/Pi elk 3e frame
 
-cap = cv2.VideoCapture(video)
 i, boxen = 0, []
 while True:
     ret, frame = cap.read()
@@ -23,7 +19,7 @@ while True:
         break
 
     if i % STAP == 0:
-        res = model.predict(frame, classes=ids, conf=0.3, imgsz=640, verbose=False)[0]
+        res = model.predict(frame, classes=ids, conf=0.3, imgsz=640, device=DEVICE, half=HALF, verbose=False)[0]
         boxen = [(*map(int, b.xyxy[0]), model.names[int(b.cls[0])], float(b.conf[0])) for b in res.boxes]
     i += 1
 
@@ -35,5 +31,7 @@ while True:
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 
+if is_img:
+    cv2.waitKey(0)
 cap.release()
 cv2.destroyAllWindows()
