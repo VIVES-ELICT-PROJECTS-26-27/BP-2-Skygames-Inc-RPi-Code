@@ -1,6 +1,7 @@
 import cv2
 from _bron import open_bron
-
+from webapp_stream import WebappStream
+stream =WebappStream()
 cap, is_img = open_bron('images&videos/cars_test2.mp4')
 
 # Background Subtractor (werkt enkel met een stilstaande camera)
@@ -31,7 +32,7 @@ while True:
             continue
         box = cv2.boxPoints(rect).astype(int)
         cv2.drawContours(frame, [box], 0, (0, 255, 0), 2)
-
+    stream.send(frame)
     cv2.imshow('video', frame)
     if cv2.waitKey(25) & 0xFF == ord('q'):
         break
