@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Zender</title>
+<style>body{font-family:sans-serif;margin:2rem}video{width:480px;background:#000;display:block;margin:1rem 0}input{margin-right:.5rem}</style>
+</head><body>
+<h1>Zender</h1>
+<input id="token" placeholder="token" type="password">
+<button id="start">Start</button> <button id="stop" disabled>Stop</button>
+<video id="v" autoplay muted playsinline></video>
+<div id="status">Niet verbonden</div>
+<script>
+const W = 640, H = 480, FPS = 10, QUALITY = 0.6;
+let ws, stream, timer;
+const $ = (id) => document.getElementById(id);
+
+$("start").onclick = async () => {
+  stream = await navigator.mediaDevices.getUserMedia({ video: { width: W, height: H } });
+  $("v").srcObject = stream;
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ingest?token=${encodeURIComponent($("token").value)}`);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => { $("status").textContent = "Verbonden, zendt…"; startSending(); };
+  ws.onclose = () => { $("status").textContent = "Verbinding gesloten"; stopSending(); };
+  $("start").disabled = true; $("stop").disabled = false;
+};
+$("stop").onclick = () => { stopSending(); ws && ws.close(); $("start").disabled = false; $("stop").disabled = true; };
+
+function startSending() {
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  timer = setInterval(() => {
+    if (!ws || ws.readyState !== 1 || ws.bufferedAmount > 256 * 1024) return;  // sla over bij achterstand
+    ctx.drawImage($("v"), 0, 0, W, H);
+    canvas.toBlob((b) => b && b.arrayBuffer().then((buf) => ws.readyState === 1 && ws.send(buf)), "image/jpeg", QUALITY);
+  }, 1000 / FPS);
+}
+function stopSending() {
+  clearInterval(timer);
+  stream && stream.getTracks().forEach((t) => t.stop());
+}
+</script></body></html>
