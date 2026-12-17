@@ -21,7 +21,6 @@ def setup_gpu():
     print("Geen CUDA-GPU gevonden -> CPU")
     return "cpu"
 
-
 def kies(items, vraag, nul="Terug"):
     """Toont een genummerde lijst en geeft de index terug (None bij 0)."""
     print()
@@ -36,6 +35,14 @@ def kies(items, vraag, nul="Terug"):
             return int(k) - 1
         print("Ongeldige keuze.")
 
+def usb_capture_index(naam="USB3.0 Capture"):
+    from pygrabber.dshow_graph import FilterGraph
+    cameras = FilterGraph().get_input_devices()
+    for i, c in enumerate(cameras):
+        if naam in c:
+            return str(i)
+    print(f"'{naam}' niet gevonden: {cameras}")
+    return None
 
 def choose_source():
     files = sorted(p for p in MEDIA_DIR.rglob("*") if p.suffix.lower() in MEDIA_EXT)
@@ -44,11 +51,13 @@ def choose_source():
         if i is None:
             return None
         if i == 1:
-            return input("Camera-index (Enter = 1): ").strip() or "1"
+            index = usb_capture_index()
+            if index:
+                return index
+            continue
         j = kies([str(p.relative_to(MEDIA_DIR)) for p in files], "Kies een bestand: ")
         if j is not None:
             return str(files[j])
-
 
 def main():
     device = setup_gpu()
